@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- Security -->
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+
+  <!-- SEO -->
+  <title>Sushant Singh — Full Stack Engineer Portfolio</title>
+  <meta name="description"
+    content="Portfolio of Sushant Singh, a Full Stack Engineer and Systems Thinker specializing in Java, Python, and scalable web solutions.">
+  <meta name="author" content="Sushant Singh">
+  <link rel="canonical" href="https://sushantsingh-portfolio.vercel.app">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sushantsingh-portfolio.vercel.app">
+  <meta property="og:title" content="Sushant Singh — Full Stack Engineer Portfolio">
+  <meta property="og:description"
+    content="Portfolio of Sushant Singh, a Full Stack Engineer and Systems Thinker specializing in Java, Python, and scalable web solutions.">
+  <meta property="og:image" content="https://sushantsingh-portfolio.vercel.app/og-image.jpg">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://sushantsingh-portfolio.vercel.app">
+  <meta property="twitter:title" content="Sushant Singh — Full Stack Engineer Portfolio">
+  <meta property="twitter:description"
+    content="Portfolio of Sushant Singh, a Full Stack Engineer and Systems Thinker specializing in Java, Python, and scalable web solutions.">
+  <meta property="twitter:image" content="https://sushantsingh-portfolio.vercel.app/og-image.jpg">
+
+  <meta name="theme-color" content="#050510">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis Smooth Scroll -->
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Sushant Singh",
+      "jobTitle": "Full Stack Engineer",
+      "url": "https://sushantsingh-portfolio.vercel.app",
+      "image": "https://sushantsingh-portfolio.vercel.app/Mypic.jpeg",
+      "sameAs": [
+        "https://github.com/sushant", 
+        "https://linkedin.com/in/sushant"
+      ],
+      "knowsAbout": ["Java", "Python", "JavaScript", "HTML", "CSS", "DSA", "Software Engineering"]
+    }
+  </script>
+</head>
+
+<body>
+  <!-- Theme Initialization (No Flicker) -->
+  <script>
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.body.classList.add('dark-mode');
+    }
+  </script>
+  <!-- Background Aura & Cursor -->
+  <div class="aura-container">
+    <div class="aura-orb"></div>
+    <div class="aura-orb"></div>
+    <div class="aura-orb"></div>
+  </div>
+  <div class="cursor"></div>
+  <div class="cursor-follower"></div>
+
+  <nav class="nav">
+    <a class="logo" href="#hero">SS</a>
+    <div style="display: flex; align-items: center;">
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Work</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="theme-toggle-wrapper">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Theme">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <header id="hero" class="hero section">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="hero-title mask-text"><span class="mask-text-inner">Full Stack <span class="gradient-text">Engineer</span></span></h1>
+        <p class="lead mask-text"><span class="mask-text-inner">Hi, I'm <span class="accent">Sushant Singh</span>. I'm a CS student focused on backend architecture and high-performance interactive frontends.</span></p>
+        <div class="hero-ctas">
+          <a class="btn primary-btn" href="#projects">View Work</a>
+          <a class="btn secondary-btn" href="SushantATSresume.pdf" download>Resume</a>
+        </div>
+        <div class="social small">
+          <a href="#" aria-label="GitHub">GitHub</a> ·
+          <a href="#" aria-label="LinkedIn">LinkedIn</a> ·
+          <a href="#" aria-label="Twitter">Twitter</a>
+        </div>
+      </div>
+      <div class="avatar-wrapper parallax-element">
+        <div class="avatar-glow"></div>
+        <img class="avatar-img" src="sushant-profile.png" alt="Portrait of Sushant Singh, Full Stack Engineer" loading="eager">
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="about" class="section about">
+      <div class="container">
+        <h2 class="section-title">About Me</h2>
+        <div class="glass-card">
+          <p>I am a BTech CSE student focused on distributed backend systems and fluid frontend physics. Rather than just following tutorials, I build practical applications from scratch—engineering both the server infrastructure and the mathematics behind the client-side UI.</p>
+          <div class="meta-info" style="margin-top: 20px; color: var(--text-muted);">
+            <span>📍 New Delhi, India</span> &nbsp;|&nbsp;
+            <span>🌐 Available for Remote</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="featured" class="section featured-project">
+      <div class="container">
+        <h2 class="section-title mask-text"><span class="mask-text-inner">Featured Case Study</span></h2>
+        
+        <div class="featured-grid">
+          <div class="featured-content">
+            <h3 class="mask-text"><span class="mask-text-inner">AI Resume & Portfolio Engine</span></h3>
+            
+            <div class="featured-block mask-text">
+              <div class="mask-text-inner">
+                <span class="featured-label">The Problem</span>
+                <p>CS students struggle to optimize scattered project repositories into ATS-compliant resumes, risking automatic rejection from HR filtering systems.</p>
+              </div>
+            </div>
+
+            <div class="featured-block mask-text">
+              <div class="mask-text-inner">
+                <span class="featured-label">The Solution</span>
+                <p>Engineered a full-stack tool that ingests unstructured developer data and processes it through an LLM to generate quantified, ATS-optimized print-ready PDFs.</p>
+              </div>
+            </div>
+
+            <div class="featured-tags mask-text">
+              <div class="mask-text-inner tags">
+                <span>React.js</span><span>Node.js</span><span>OpenAI API</span><span>Puppeteer</span>
+              </div>
+            </div>
+
+            <div class="featured-ctas mask-text">
+              <div class="mask-text-inner">
+                 <a class="btn primary-btn" href="#">Live Demo ↗</a>
+                 <a class="btn secondary-btn" href="#">GitHub Repo</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="featured-visual parallax-element">
+            <div class="featured-card">
+              <div class="mockup-header">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+              <div class="mockup-body">
+                <div class="mockup-line title"></div>
+                <div class="mockup-line"></div>
+                <div class="mockup-line short"></div>
+                <div class="mockup-box">
+                  <div class="mockup-shape sphere"></div>
+                  <div class="mockup-shape wave"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section projects">
+      <div class="container">
+        <h2 class="section-title">Selected Works</h2>
+        <div class="grid cards">
+          <article class="card project-card">
+            <div class="card-image-wrapper">
+              <img class="card-img" src="assets/images/project1.svg" alt="Screenshot of AI Resume Builder interface"
+                loading="lazy">
+            </div>
+            <div class="card-content">
+              <h3>AI Resume & Portfolio Engine</h3>
+              <p class="muted">Engineered an LLM-powered tool that ingests raw developer data to generate ATS-optimized PDFs and static portfolio layouts.</p>
+              <div class="tags"><span>React</span><span>Node.js</span><span>OpenAI API</span></div>
+              <div class="card-links">
+                <a href="#" class="link-arrow">Live Demo ↗</a>
+                <a href="#" class="link-arrow">Source ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card project-card">
+            <div class="card-image-wrapper">
+              <img class="card-img" src="assets/images/project2.svg" alt="Preview of Redis Gateway interface"
+                loading="lazy">
+            </div>
+            <div class="card-content">
+              <h3>Redis Cache Gateway</h3>
+              <p class="muted">Developed a Node.js API gateway prioritizing rate limiting and payload caching, reducing simulated endpoint delays.</p>
+              <div class="tags"><span>Node.js</span><span>Redis</span><span>Express</span></div>
+              <div class="card-links">
+                <a href="#" class="link-arrow">Live Demo ↗</a>
+                <a href="#" class="link-arrow">Source ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card project-card">
+            <div class="card-image-wrapper">
+              <img class="card-img" src="assets/images/project3.svg" alt="Visualization for Predictive Model"
+                loading="lazy">
+            </div>
+            <div class="card-content">
+              <h3>Predictive Market Model</h3>
+              <p class="muted">Trained a TensorFlow regression model in Python to analyze historical dataset trends alongside an automated validation pipeline.</p>
+              <div class="tags"><span>Python</span><span>TensorFlow</span><span>Data Science</span></div>
+              <div class="card-links">
+                <a href="#" class="link-arrow">Live Demo ↗</a>
+                <a href="#" class="link-arrow">Source ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="section skills">
+      <div class="container">
+        <h2 class="section-title">Technical Arsenal</h2>
+        <div class="skill-grid">
+          <div class="skill-card">
+            <h3>Frontend</h3>
+            <div class="skill-list">HTML5 · CSS3 · JavaScript (ES6+) · React · Tailwind</div>
+          </div>
+          <div class="skill-card">
+            <h3>Backend</h3>
+            <div class="skill-list">Node.js · Express · Java · Python · REST APIs</div>
+          </div>
+          <div class="skill-card">
+            <h3>DevOps & Tools</h3>
+            <div class="skill-list">Git · Docker · AWS (Basic) · CI/CD Pipelines</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="section experience">
+      <div class="container">
+        <h2 class="section-title">Journey</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <span class="year">2024 - Present</span>
+            <div class="timeline-content">
+              <h3>CS Engineering Undergrad</h3>
+              <p class="muted">Focusing rigorously on Data Structures (DSA) and OOP in Java, while actively shipping self-directed full-stack systems.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact">
+      <div class="container">
+        <h2 class="section-title">Let's Connect</h2>
+        <div class="glass-card form-wrapper">
+          <form id="contactForm" class="contact-form" novalidate>
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="john@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="4" placeholder="Your message..." required></textarea>
+            </div>
+            <button type="submit" class="btn primary-btn full-width">Send Transmission</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>© 2025 Sushant Singh. Built with Intelligence.</div>
+      <div class="social text-small">
+        <a href="#">GitHub</a> &bull; <a href="#">LinkedIn</a> &bull; <a href="#">Twitter</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+
+</html>
