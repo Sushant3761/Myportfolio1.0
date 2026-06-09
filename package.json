@@ -1,0 +1,12 @@
+{
+  "name": "myportfolio",
+  "version": "1.0.0",
+  "description": "Portfolio Anti-Gravity Upgrade",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve . -p 3000"
+  },
+  "keywords": [],
+  "author": "Sushant Singh",
+  "license": "ISC"
+}

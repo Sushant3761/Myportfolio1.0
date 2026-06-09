@@ -1,5 +1,26 @@
-/* main.js - Upgraded Anti-Gravity Portfolio Interactions  */
+/* main.js - Upgraded Anti-Gravity Portfolio Interactions with Accessibility, Security, and Performance fixes */
 
+// Global Configuration
+const CONFIG = {
+  FORM_ENDPOINT: '#', // Easily replaceable form submission API endpoint
+  SUCCESS_MSG: 'Transmission sent successfully!',
+  ERROR_MSG: 'Failed to transmit. Please check your connections and try again.',
+  
+  // Validation bounds
+  NAME_MIN: 2,
+  NAME_MAX: 50,
+  EMAIL_MIN: 5,
+  EMAIL_MAX: 100,
+  MSG_MIN: 10,
+  MSG_MAX: 1000,
+  
+  // Cursor constants
+  CURSOR_LERP: 0.3,
+  FOLLOWER_LERP: 0.08,
+  ORB_LERP: [0.015, 0.025, 0.01]
+};
+
+// Application State
 const state = {
   mouseX: window.innerWidth / 2,
   mouseY: window.innerHeight / 2,
@@ -24,7 +45,8 @@ const state = {
   magneticElements: [],
   parallaxElements: [],
   width: window.innerWidth,
-  height: window.innerHeight
+  height: window.innerHeight,
+  isTabActive: true // For visibility change pausing
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -40,7 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     
     function rafLenis(time) {
-      lenis.raf(time);
+      if (state.isTabActive) {
+        lenis.raf(time);
+      }
       requestAnimationFrame(rafLenis);
     }
     requestAnimationFrame(rafLenis);
@@ -57,23 +81,33 @@ document.addEventListener('DOMContentLoaded', () => {
     state.height = window.innerHeight;
   });
 
+  // Feature Initializations
   initTheme();
   setupCursor();
   setupAura();
   setupMagneticElements();
   setupParallaxElements();
   initAnimations();
+  
+  // New Optimized Integrations
+  initMobileMenu();
+  initContactForm();
+  initVisibilityListeners();
+  initScrollHighlight();
 
   // Unified Physics Loop
   requestAnimationFrame(masterRender);
 });
 
-// Master pure-physics render loop with FPS protection
+// Master pure-physics render loop with FPS protection & visibility check
 let lastRenderTime = 0;
 
 function masterRender(time) {
   // Call RAF first to prevent loop-breaking
   requestAnimationFrame(masterRender);
+  
+  // Pause rendering when tab is inactive to optimize GPU/CPU resource load
+  if (!state.isTabActive) return;
   
   // FPS Protection (prevents >60fps over-rendering and CPU spikes on low end devices)
   if (time - lastRenderTime < 16) return;
@@ -111,7 +145,16 @@ function setupCursor() {
   state.cursorEl = document.querySelector('.cursor');
   state.followerEl = document.querySelector('.cursor-follower');
 
-  if (state.isTouch || state.reducedMotion || !state.cursorEl) return;
+  // Disable custom cursor on touch screens and prefers-reduced-motion to allow system fallbacks
+  if (state.isTouch || state.reducedMotion || !state.cursorEl) {
+    document.documentElement.classList.remove('has-custom-cursor');
+    if (state.cursorEl) state.cursorEl.style.display = 'none';
+    if (state.followerEl) state.followerEl.style.display = 'none';
+    return;
+  }
+
+  // Active custom cursor class on html element so CSS hides the default cursor
+  document.documentElement.classList.add('has-custom-cursor');
 
   // Context-aware hovering
   document.addEventListener('mouseover', (e) => {
@@ -158,11 +201,11 @@ function setupCursor() {
 function renderCursor() {
   if (state.isTouch || state.reducedMotion || !state.cursorEl) return;
 
-  state.cursorX += (state.mouseX - state.cursorX) * 0.3; 
-  state.cursorY += (state.mouseY - state.cursorY) * 0.3;
+  state.cursorX += (state.mouseX - state.cursorX) * CONFIG.CURSOR_LERP; 
+  state.cursorY += (state.mouseY - state.cursorY) * CONFIG.CURSOR_LERP;
   
-  state.followerX += (state.mouseX - state.followerX) * 0.08; 
-  state.followerY += (state.mouseY - state.followerY) * 0.08;
+  state.followerX += (state.mouseX - state.followerX) * CONFIG.FOLLOWER_LERP; 
+  state.followerY += (state.mouseY - state.followerY) * CONFIG.FOLLOWER_LERP;
 
   state.followerSize += (state.targetFollowerSize - state.followerSize) * 0.15;
   state.cursorScale += (state.targetCursorScale - state.cursorScale) * 0.1;
@@ -195,7 +238,7 @@ function setupAura() {
       el: orb,
       x: state.width / 2,
       y: state.height / 2,
-      lerp: [0.015, 0.025, 0.01][index] || 0.02,
+      lerp: CONFIG.ORB_LERP[index] || 0.02,
       index: index,
       intensity: 0
     });
@@ -317,6 +360,20 @@ function initAnimations() {
 
   const premiumEase = 'power4.out'; 
   
+  // Respect user preference for reduced motion: disable movement, display elements instantly
+  if (state.reducedMotion) {
+    gsap.set('.hero-title .mask-text-inner, .lead .mask-text-inner, .avatar-wrapper, .hero-ctas', { y: 0, opacity: 1, scale: 1 });
+    gsap.set('.section-title, .project-card, .featured-project, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual', { opacity: 1, y: 0, scale: 1 });
+    
+    // Navbar scroll listener still needed
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('.nav');
+      if (window.scrollY > 50) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    });
+    return;
+  }
+  
   const tl = gsap.timeline();
   tl.fromTo('.hero-title .mask-text-inner', 
       { y: '100%' }, 
@@ -383,4 +440,311 @@ function initAnimations() {
     duration: 1,
     ease: premiumEase
   });
+}
+
+// -------------------------------------------------------------
+// NEW FEATURE INTEGRATIONS
+// -------------------------------------------------------------
+
+// Mobile Hamburger and Drawer with Focus Trapping & Esc Key Listeners
+function initMobileMenu() {
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  if (!navToggle || !navLinks) return;
+
+  const links = navLinks.querySelectorAll('a');
+  
+  // Focus trap list: toggle button + drawer navigation links
+  const focusableElements = [navToggle, ...links];
+
+  function openMenu() {
+    navToggle.classList.add('open');
+    navLinks.classList.add('open');
+    navToggle.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+
+    // Slight delay to ensure focus applies after animation starts
+    setTimeout(() => {
+      links[0].focus();
+    }, 100);
+
+    document.addEventListener('keydown', handleKeydown);
+    document.addEventListener('click', handleOutsideClick);
+  }
+
+  function closeMenu() {
+    navToggle.classList.remove('open');
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('no-scroll');
+
+    // Return focus to hamburger button
+    navToggle.focus();
+
+    document.removeEventListener('keydown', handleKeydown);
+    document.removeEventListener('click', handleOutsideClick);
+  }
+
+  function handleKeydown(e) {
+    if (e.key === 'Escape') {
+      closeMenu();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const firstFocusable = focusableElements[0];
+      const lastFocusable = focusableElements[focusableElements.length - 1];
+
+      if (e.shiftKey) {
+        // Shift + Tab (navigating backward)
+        if (document.activeElement === firstFocusable) {
+          e.preventDefault();
+          lastFocusable.focus();
+        }
+      } else {
+        // Tab (navigating forward)
+        if (document.activeElement === lastFocusable) {
+          e.preventDefault();
+          firstFocusable.focus();
+        }
+      }
+    }
+  }
+
+  function handleOutsideClick(e) {
+    if (!navLinks.contains(e.target) && !navToggle.contains(e.target)) {
+      closeMenu();
+    }
+  }
+
+  navToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = navLinks.classList.contains('open');
+    if (isOpen) closeMenu();
+    else openMenu();
+  });
+
+  // Close menu drawer when clicking a link
+  links.forEach(link => {
+    link.addEventListener('click', () => {
+      if (navLinks.classList.contains('open')) {
+        closeMenu();
+      }
+    });
+  });
+}
+
+// Input Sanitization Helper to Prevent XSS
+function sanitizeInput(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/\//g, '&#x2F;');
+}
+
+// Secure Contact Form with Validation, Sanitization, Honeypot spam filter
+function initContactForm() {
+  const form = document.getElementById('contactForm');
+  if (!form) return;
+
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const messageInput = document.getElementById('message');
+  const honeyInput = document.getElementById('username_honey');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitLoader = document.getElementById('submitLoader');
+
+  const nameError = document.getElementById('nameError');
+  const emailError = document.getElementById('emailError');
+  const messageError = document.getElementById('messageError');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Reset validation states
+    let isValid = true;
+    [nameInput, emailInput, messageInput].forEach(inp => inp.classList.remove('invalid'));
+    [nameError, emailError, messageError].forEach(err => {
+      err.textContent = '';
+      err.style.opacity = '0';
+    });
+
+    // 1. Honeypot Spam Protection check
+    if (honeyInput && honeyInput.value !== '') {
+      console.warn('Bot submission caught via honeypot.');
+      // Fake successful response to trick bot while discarding submission
+      showToast(CONFIG.SUCCESS_MSG, 'success');
+      form.reset();
+      return;
+    }
+
+    const nameVal = nameInput.value.trim();
+    const emailVal = emailInput.value.trim();
+    const messageVal = messageInput.value.trim();
+
+    // 2. Input validation bounds checks
+    // Name validation
+    if (nameVal.length < CONFIG.NAME_MIN || nameVal.length > CONFIG.NAME_MAX) {
+      nameError.textContent = `Name must be between ${CONFIG.NAME_MIN} and ${CONFIG.NAME_MAX} characters.`;
+      nameError.style.opacity = '1';
+      nameInput.classList.add('invalid');
+      isValid = false;
+    }
+
+    // Email pattern validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailVal.length < CONFIG.EMAIL_MIN || emailVal.length > CONFIG.EMAIL_MAX || !emailRegex.test(emailVal)) {
+      emailError.textContent = 'Please enter a valid email address (e.g. name@domain.com).';
+      emailError.style.opacity = '1';
+      emailInput.classList.add('invalid');
+      isValid = false;
+    }
+
+    // Message validation
+    if (messageVal.length < CONFIG.MSG_MIN || messageVal.length > CONFIG.MSG_MAX) {
+      messageError.textContent = `Message must be between ${CONFIG.MSG_MIN} and ${CONFIG.MSG_MAX} characters.`;
+      messageError.style.opacity = '1';
+      messageInput.classList.add('invalid');
+      isValid = false;
+    }
+
+    if (!isValid) return;
+
+    // 3. HTML sanitizing
+    const sanitizedData = {
+      name: sanitizeInput(nameVal),
+      email: sanitizeInput(emailVal),
+      message: sanitizeInput(messageVal)
+    };
+
+    // 4. Loading States: disable trigger actions to block duplicate submissions
+    submitBtn.disabled = true;
+    if (submitLoader) submitLoader.style.display = 'inline-block';
+    
+    const btnTextEl = submitBtn.querySelector('.btn-text');
+    const originalText = btnTextEl.textContent;
+    btnTextEl.textContent = 'Transmitting...';
+
+    try {
+      // Endpoint submission. Fallback to simulation if config is '#'
+      if (CONFIG.FORM_ENDPOINT === '#' || CONFIG.FORM_ENDPOINT.includes('example') || !CONFIG.FORM_ENDPOINT) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        showToast(CONFIG.SUCCESS_MSG, 'success');
+        form.reset();
+      } else {
+        const response = await fetch(CONFIG.FORM_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(sanitizedData)
+        });
+
+        if (response.ok) {
+          showToast(CONFIG.SUCCESS_MSG, 'success');
+          form.reset();
+        } else {
+          throw new Error('Server submission error');
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(CONFIG.ERROR_MSG, 'error');
+    } finally {
+      // Restore Button interaction states
+      submitBtn.disabled = false;
+      if (submitLoader) submitLoader.style.display = 'none';
+      btnTextEl.textContent = originalText;
+    }
+  });
+}
+
+// Toast Popup Notification Builder
+function showToast(message, type = 'success') {
+  let container = document.querySelector('.toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  
+  const icon = type === 'success' ? '✓' : '✗';
+  toast.innerHTML = `
+    <span class="toast-icon">${icon}</span>
+    <span class="toast-message">${message}</span>
+  `;
+
+  container.appendChild(toast);
+
+  // Trigger browser visual render
+  setTimeout(() => {
+    toast.classList.add('show');
+  }, 50);
+
+  // Auto-remove toast notification after 4s
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => {
+      toast.remove();
+    }, 400);
+  }, 4000);
+}
+
+// Visibility change listeners: Pause animations and loops when tab goes inactive
+function initVisibilityListeners() {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      state.isTabActive = false;
+      if (typeof gsap !== 'undefined') {
+        gsap.globalTimeline.pause();
+      }
+    } else {
+      state.isTabActive = true;
+      if (typeof gsap !== 'undefined') {
+        gsap.globalTimeline.play();
+      }
+    }
+  });
+}
+
+// Observer checking visible coordinates to highlight corresponding navbar headers
+function initScrollHighlight() {
+  const sections = document.querySelectorAll('section, header');
+  const navItems = document.querySelectorAll('.nav-links a');
+  if (!sections.length || !navItems.length) return;
+
+  const observerOptions = {
+    root: null,
+    rootMargin: '-30% 0px -50% 0px', // Trigger highlight near the middle-upper part of viewport
+    threshold: 0
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        let id = entry.target.getAttribute('id');
+        
+        // Map header 'hero' to empty or hero target
+        if (!id) return;
+        
+        navItems.forEach(item => {
+          const href = item.getAttribute('href');
+          if (href === `#${id}`) {
+            item.classList.add('active');
+          } else {
+            item.classList.remove('active');
+          }
+        });
+      }
+    });
+  }, observerOptions);
+
+  sections.forEach(section => observer.observe(section));
 }
