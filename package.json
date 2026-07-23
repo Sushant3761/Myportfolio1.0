@@ -4,9 +4,14 @@
   "description": "Portfolio Anti-Gravity Upgrade",
   "main": "index.html",
   "scripts": {
-    "dev": "npx serve . -p 3000"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "Sushant Singh",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^8.1.5"
+  }
 }

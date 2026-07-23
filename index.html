@@ -76,6 +76,7 @@
   </script>
   <!-- Background Aura & Cursor -->
   <div class="aura-container">
+    <div class="grid-bg"></div>
     <div class="aura-orb"></div>
     <div class="aura-orb"></div>
     <div class="aura-orb"></div>
@@ -83,51 +84,74 @@
   <div class="cursor"></div>
   <div class="cursor-follower"></div>
 
-  <nav class="nav">
-    <a class="logo" href="#hero">SS</a>
-    <div style="display: flex; align-items: center;">
-      <button id="navToggle" class="nav-toggle" aria-label="Toggle Menu" aria-expanded="false" aria-controls="navLinks">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
+  <nav class="nav" aria-label="Main Navigation">
+    <a class="logo" href="#hero" aria-label="Sushant Singh Home">SS</a>
+    <div class="nav-container">
       <ul id="navLinks" class="nav-links">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Work</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li class="mobile-only"><a href="SushantATSResume.pdf" class="btn btn-primary nav-resume-mobile" download aria-label="Download Resume">Resume</a></li>
       </ul>
       <div class="theme-toggle-wrapper">
+        <a href="SushantATSResume.pdf" class="btn btn-secondary nav-resume-btn" download aria-label="Download Resume">Resume</a>
         <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Theme">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
       </div>
+      <button id="navToggle" class="nav-toggle" aria-label="Toggle Menu" aria-expanded="false" aria-controls="navLinks">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
     </div>
   </nav>
 
   <header id="hero" class="hero section">
     <div class="container hero-grid">
-      <div>
-        <h1 class="hero-title mask-text"><span class="mask-text-inner">Full Stack <span class="gradient-text">Engineer</span></span></h1>
-        <p class="lead mask-text"><span class="mask-text-inner">Hi, I'm <span class="accent">Sushant Singh</span>. I'm a CS student focused on backend architecture and high-performance interactive frontends.</span></p>
+      <div class="hero-content">
+        <div class="hero-subtitle mask-text"><span class="mask-text-inner">SDE candidate</span></div>
+        <h1 class="hero-title mask-text"><span class="mask-text-inner">Sushant Singh</span></h1>
+        <div class="hero-headline mask-text"><span class="mask-text-inner">Software Engineer &amp; Full-Stack Developer</span></div>
+        <p class="lead mask-text"><span class="mask-text-inner">Designing high-performance backend architectures and responsive, accessible user interfaces. Driven by data structures, systems engineering, and continuous learning to build resilient software solutions.</span></p>
         <div class="hero-ctas">
-          <a class="btn primary-btn" href="#projects">View Work</a>
-          <a class="btn secondary-btn" href="SushantATSresume.pdf" download>Resume</a>
+          <a class="btn btn-primary" href="#projects" aria-label="View Projects">View Projects</a>
+          <a class="btn btn-secondary" href="SushantATSResume.pdf" download aria-label="Download Resume">Download Resume</a>
+          <a class="btn btn-outline" href="#contact" aria-label="Contact Me">Contact Me</a>
         </div>
-        <div class="social small">
-          <a href="https://github.com/Sushant3761" aria-label="GitHub">GitHub</a> ·
-          <a href="https://www.linkedin.com/in/sushant-singh-206778336/" aria-label="LinkedIn">LinkedIn</a> ·
-          <a href="#" aria-label="Twitter">Twitter</a>
+        <div class="hero-socials">
+          <a href="https://github.com/Sushant3761" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.137 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/sushant-singh-206778336/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile">
+            <svg viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+          </a>
+          <a href="https://leetcode.com/u/Sushant3761/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="LeetCode Profile">
+            <svg viewBox="0 0 24 24"><path d="M13.483 0a1.374 1.374 0 0 0-.961.414l-9.777 9.778a3.73 3.73 0 0 0 0 5.284l2.16 2.16a3.73 3.73 0 0 0 5.284 0l9.778-9.777a1.375 1.375 0 0 0 0-1.942l-5.503-5.503a1.37 1.37 0 0 0-.98-.415zm-2.4 8.76a1 1 0 0 1 1.414 0l2.829 2.828a1 1 0 1 1-1.414 1.415L11.08 10.18a1 1 0 0 1 0-1.414zm-4.243 4.243a1 1 0 0 1 1.414 0l2.829 2.828a1 1 0 1 1-1.414 1.415L8.24 14.42a1 1 0 0 1 0-1.414z"/></svg>
+          </a>
+          <a href="https://www.codechef.com/users/sushant3761" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="CodeChef Profile">
+            <svg viewBox="0 0 24 24"><path d="M12 2C9.24 2 7 4.24 7 7c0 .52.08 1.02.24 1.49C5.35 9.17 4 10.94 4 13c0 2.21 1.79 4 4 4h8c2.21 0 4-1.79 4-4 0-2.06-1.35-3.83-3.24-4.51.16-.47.24-.97.24-1.49 0-2.76-2.24-5-5-5zm-3 17h6v2H9v-2z"/></svg>
+          </a>
+          <a href="mailto:sushantsingh3761@gmail.com" class="social-link" aria-label="Send Email">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          </a>
         </div>
       </div>
       <div class="avatar-wrapper parallax-element">
         <div class="avatar-glow"></div>
-        <img class="avatar-img" src="sushant-profile.png" alt="Portrait of Sushant Singh, Full Stack Engineer" loading="eager">
+        <img class="avatar-img" src="sushant-profile.png" alt="Portrait of Sushant Singh" loading="lazy" decoding="async">
       </div>
     </div>
+    <a href="#about" class="scroll-indicator" aria-label="Scroll down to About section">
+      <span class="scroll-indicator-mouse">
+        <span class="scroll-indicator-wheel"></span>
+      </span>
+      <span>Scroll</span>
+    </a>
   </header>
 
   <main>
@@ -180,7 +204,7 @@
 
             <div class="featured-ctas mask-text">
               <div class="mask-text-inner">
-                 <a class="btn primary-btn" href="https://ai-resume-portfolio-builder-c3jcqdmzzklyzb9s27kasr.streamlit.app/">Live Demo ↗</a>
+                 <a class="btn primary-btn" href="https://ai-resume-portfolio-builder-2v0k.onrender.com/">Live Demo ↗</a>
                  <a class="btn secondary-btn" href="https://github.com/Sushant3761/AI-Resume-Portfolio-Builder">GitHub Repo</a>
               </div>
             </div>
@@ -230,8 +254,8 @@
                   <span>PDF Generation</span>
               </div>
               <div class="card-links">
-                <a href="#" class="link-arrow">Live Demo ↗</a>
-                <a href="#" class="link-arrow">Source ↗</a>
+                <a href="https://ai-resume-portfolio-builder-2v0k.onrender.com/" class="link-arrow">Live Demo ↗</a>
+                <a href="https://github.com/Sushant3761/AI-Resume-Portfolio-Builder" class="link-arrow">Source ↗</a>
               </div>
             </div>
           </article>
@@ -298,7 +322,7 @@
           <div class="timeline-item">
             <span class="year">2024 - Present</span>
             <div class="timeline-content">
-              <h3>CS Engineering Undergrad</h3>
+              <h3>CS Engineering Undergraduate</h3>
               <p class="muted">Focusing rigorously on Data Structures (DSA) and OOP in Java, while actively shipping self-directed full-stack systems.</p>
             </div>
           </div>
@@ -351,7 +375,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 
 </html>
