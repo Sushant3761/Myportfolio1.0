@@ -820,25 +820,523 @@ body.dark-mode .btn-loading::after {
 }
 .link-arrow:hover { color: var(--primary); }
 
-/* SKILLS */
-.skill-grid {
+/* PHASE 2: ABOUT & SKILLS STYLES */
+.section-header {
+  margin-bottom: 2.5rem;
+}
+
+.section-subtitle {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+/* About Grid Layout */
+.about-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 32px;
+  align-items: stretch;
+}
+
+.about-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Bio Card */
+.bio-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bio-heading {
+  font-size: var(--font-size-xl);
+  margin-bottom: 1rem;
+  color: var(--heading-color);
+}
+
+.bio-text {
+  font-size: var(--font-size-base);
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* Career Goal Card */
+.career-goal-card {
+  position: relative;
+  background: var(--card-bg);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 16px;
+  padding: 24px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  outline: none;
+}
+
+.career-goal-card:hover, .career-goal-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.12);
+}
+
+.card-icon-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-icon-header h3 {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+.career-goal-text {
+  font-size: 0.98rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* Subsection Titles */
+.subsection-title {
+  font-size: var(--font-size-lg);
+  color: var(--heading-color);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+/* Professional Snapshot Metrics */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.metric-card {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  outline: none;
+}
+
+.metric-card:hover, .metric-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.12);
+}
+
+.metric-card.full-width-metric {
+  grid-column: 1 / -1;
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metric-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-value {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--heading-color);
+  letter-spacing: -0.02em;
+}
+
+.metric-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--heading-color);
+  margin-top: 4px;
+}
+
+.metric-subtext {
+  font-size: 0.75rem;
+  color: var(--text-muted-light);
+}
+
+/* Currently Focused On Cards */
+.focus-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.focus-card {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+}
+
+.focus-card:hover, .focus-card:focus-visible {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  background: var(--bg-soft);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+
+.focus-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.focus-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--heading-color);
+}
+
+.focus-card-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* Recruiter CTA Banner */
+.about-cta-banner {
+  margin-top: 40px;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(15, 118, 110, 0.08) 100%);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 16px;
+  padding: 24px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  outline: none;
+}
+
+.about-cta-banner:hover, .about-cta-banner:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.12);
+}
+
+.cta-title {
+  font-size: 1.2rem;
+  color: var(--heading-color);
+  margin-bottom: 4px;
+}
+
+.cta-text {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.cta-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Section Divider */
+.section-divider {
+  position: relative;
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 40px auto;
+  height: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.divider-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+
+.divider-glow {
+  position: absolute;
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  filter: blur(2px);
+}
+
+/* Skills Categories Grid */
+.skills-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-bottom: 60px;
+}
+
+.skill-category-card {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.skill-category-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.category-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-header h3 {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+/* GitHub Profile-Style Technology Cards */
+.tech-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.tech-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  cursor: default;
+  user-select: none;
+}
+
+.tech-card:hover, .tech-card:focus-visible {
+  border-color: var(--primary);
+  background: rgba(79, 70, 229, 0.06);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.12);
+}
+
+.tech-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.tech-card:hover .tech-icon {
+  transform: scale(1.1);
+  border-color: var(--primary);
+}
+
+.tech-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--heading-color);
+}
+
+.tech-name-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.learning-tag {
+  font-size: 0.65rem;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+}
+
+.badge-learning-card {
+  border-style: dashed;
+}
+
+
+/* Currently Exploring Subsection */
+.exploring-section {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 32px;
+}
+
+.exploring-header {
+  margin-bottom: 28px;
+}
+
+.exploring-title {
+  font-size: var(--font-size-h3);
+  color: var(--heading-color);
+  margin-bottom: 6px;
+}
+
+.exploring-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.exploring-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
 }
 
-.skill-card {
-  padding: 24px;
-  background: rgba(255,255,255,0.02);
-  border-left: 2px solid var(--secondary);
-  border-radius: 0 12px 12px 0;
-  transition: background 0.3s;
+.exploring-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  display: flex;
+  flex-direction: column;
 }
 
-.skill-card:hover { background: rgba(255,255,255,0.04); }
+.exploring-card:hover, .exploring-card:focus-visible {
+  border-color: var(--primary);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
 
-.skill-card h3 { font-size: 1.25rem; margin-bottom: 10px; color: var(--secondary); }
-.skill-list { color: var(--text-muted); line-height: 1.8; }
+.exploring-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.exploring-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exploring-tag {
+  font-size: 0.7rem;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted-light);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.exploring-card h4 {
+  font-size: 1.05rem;
+  color: var(--heading-color);
+  margin-bottom: 8px;
+}
+
+.exploring-card p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Phase 2 Responsive Breakpoints */
+@media (max-width: 992px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .quick-facts-grid {
+    grid-template-columns: 1fr;
+  }
+  .exploring-section {
+    padding: 24px 18px;
+  }
+  .exploring-grid {
+    grid-template-columns: 1fr;
+  }
+  .skills-categories-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 /* TIMELINE */
 .timeline-item {

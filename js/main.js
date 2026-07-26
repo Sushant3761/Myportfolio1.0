@@ -308,11 +308,11 @@ function renderParallaxElements() {
 function setupMagneticElements() {
   if (state.isTouch || state.reducedMotion) return;
   
-  const interactives = document.querySelectorAll('.card, .btn');
+  const interactives = document.querySelectorAll('.card, .btn, .skill-category-card, .exploring-card, .metric-card, .focus-card, .about-cta-banner');
   
   interactives.forEach(el => {
-    const isCard = el.classList.contains('card');
-    const strength = isCard ? 0.05 : 0.2; // Weaker strength for heavy cards
+    const isCard = el.classList.contains('card') || el.classList.contains('skill-category-card') || el.classList.contains('exploring-card') || el.classList.contains('about-cta-banner');
+    const strength = isCard ? 0.04 : 0.12;
     
     const magneticData = {
       el: el,
@@ -363,7 +363,7 @@ function initAnimations() {
   // Respect user preference for reduced motion: disable movement, display elements instantly
   if (state.reducedMotion) {
     gsap.set('.hero-subtitle .mask-text-inner, .hero-title .mask-text-inner, .hero-headline .mask-text-inner, .lead .mask-text-inner, .avatar-wrapper, .hero-ctas, .hero-socials', { y: 0, opacity: 1, scale: 1 });
-    gsap.set('.section-title, .project-card, .featured-project, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual', { opacity: 1, y: 0, scale: 1 });
+    gsap.set('.section-title, .project-card, .featured-project, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual, .bio-card, .career-goal-card, .metric-card, .focus-card, .about-cta-banner, .skill-category-card, .tech-card, .exploring-card', { opacity: 1, y: 0, scale: 1 });
     
     // Navbar scroll listener still needed
     window.addEventListener('scroll', () => {
@@ -391,6 +391,44 @@ function initAnimations() {
     .from('.hero-socials', { y: 10, opacity: 0, duration: 0.4, ease: premiumEase }, '-=0.3')
     .from('.avatar-wrapper', { scale: 0.95, opacity: 0, duration: 0.5, ease: premiumEase }, '-=0.4');
 
+  // About Section Animations
+  if (document.querySelector('.about')) {
+    gsap.from('.bio-card, .career-goal-card', {
+      scrollTrigger: {
+        trigger: '.about',
+        start: 'top 75%'
+      },
+      y: 25,
+      opacity: 0,
+      stagger: 0.15,
+      duration: 0.6,
+      ease: premiumEase
+    });
+
+    gsap.from('.metric-card, .focus-card', {
+      scrollTrigger: {
+        trigger: '.side-facts',
+        start: 'top 80%'
+      },
+      y: 20,
+      opacity: 0,
+      stagger: 0.06,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    gsap.from('.about-cta-banner', {
+      scrollTrigger: {
+        trigger: '.about-cta-banner',
+        start: 'top 90%'
+      },
+      y: 20,
+      opacity: 0,
+      duration: 0.5,
+      ease: premiumEase
+    });
+  }
+
   // Featured Project Reveal
   if (document.querySelector('.featured-project')) {
     const featuredTl = gsap.timeline({
@@ -411,6 +449,33 @@ function initAnimations() {
       .fromTo('.featured-ctas .mask-text-inner', 
         { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
       .from('.featured-visual', { scale: 0.95, opacity: 0, duration: 0.6, ease: premiumEase }, '-=0.4');
+  }
+
+  // Skills Section Animations
+  if (document.querySelector('.skills')) {
+    gsap.from('.skill-category-card', {
+      scrollTrigger: {
+        trigger: '.skills-categories-grid',
+        start: 'top 80%'
+      },
+      y: 30,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.6,
+      ease: premiumEase
+    });
+
+    gsap.from('.exploring-card', {
+      scrollTrigger: {
+        trigger: '.exploring-grid',
+        start: 'top 85%'
+      },
+      y: 25,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.5,
+      ease: premiumEase
+    });
   }
 
   // Navbar Scroll
