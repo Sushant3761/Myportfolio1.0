@@ -362,7 +362,7 @@ function initAnimations() {
   
   // Respect user preference for reduced motion: disable movement, display elements instantly
   if (state.reducedMotion) {
-    gsap.set('.hero-title .mask-text-inner, .lead .mask-text-inner, .avatar-wrapper, .hero-ctas', { y: 0, opacity: 1, scale: 1 });
+    gsap.set('.hero-subtitle .mask-text-inner, .hero-title .mask-text-inner, .hero-headline .mask-text-inner, .lead .mask-text-inner, .avatar-wrapper, .hero-ctas, .hero-socials', { y: 0, opacity: 1, scale: 1 });
     gsap.set('.section-title, .project-card, .featured-project, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual', { opacity: 1, y: 0, scale: 1 });
     
     // Navbar scroll listener still needed
@@ -375,14 +375,21 @@ function initAnimations() {
   }
   
   const tl = gsap.timeline();
-  tl.fromTo('.hero-title .mask-text-inner', 
+  tl.fromTo('.hero-subtitle .mask-text-inner', 
       { y: '100%' }, 
-      { y: '0%', duration: 1.2, ease: premiumEase })
+      { y: '0%', duration: 0.5, ease: premiumEase })
+    .fromTo('.hero-title .mask-text-inner', 
+      { y: '100%' }, 
+      { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
+    .fromTo('.hero-headline .mask-text-inner', 
+      { y: '100%' }, 
+      { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
     .fromTo('.lead .mask-text-inner', 
       { y: '100%' }, 
-      { y: '0%', duration: 1.2, ease: premiumEase }, '-=0.9')
-    .from('.hero-ctas', { y: 20, opacity: 0, duration: 0.8 }, '-=0.6')
-    .from('.avatar-wrapper', { scale: 0.8, opacity: 0, duration: 1 }, '-=0.8');
+      { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
+    .from('.hero-ctas', { y: 15, opacity: 0, duration: 0.4, ease: premiumEase }, '-=0.3')
+    .from('.hero-socials', { y: 10, opacity: 0, duration: 0.4, ease: premiumEase }, '-=0.3')
+    .from('.avatar-wrapper', { scale: 0.95, opacity: 0, duration: 0.5, ease: premiumEase }, '-=0.4');
 
   // Featured Project Reveal
   if (document.querySelector('.featured-project')) {
@@ -394,16 +401,16 @@ function initAnimations() {
     });
     
     featuredTl.fromTo('.featured-project .section-title .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 1, ease: premiumEase })
+        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase })
       .fromTo('.featured-content h3 .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 1, ease: premiumEase }, '-=0.8')
+        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
       .fromTo('.featured-content .featured-block .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 1, ease: premiumEase, stagger: 0.1 }, '-=0.8')
+        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase, stagger: 0.08 }, '-=0.45')
       .fromTo('.featured-tags .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 1, ease: premiumEase }, '-=0.8')
+        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
       .fromTo('.featured-ctas .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 1, ease: premiumEase }, '-=0.8')
-      .from('.featured-visual', { scale: 0.9, opacity: 0, duration: 1.2, ease: premiumEase }, '-=0.8');
+        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
+      .from('.featured-visual', { scale: 0.95, opacity: 0, duration: 0.6, ease: premiumEase }, '-=0.4');
   }
 
   // Navbar Scroll
@@ -422,9 +429,9 @@ function initAnimations() {
         start: 'top 80%',
         toggleActions: 'play none none reverse'
       },
-      y: 30,
+      y: 20,
       opacity: 0,
-      duration: 0.8,
+      duration: 0.5,
       ease: premiumEase
     });
   });
@@ -434,10 +441,10 @@ function initAnimations() {
       trigger: '.projects',
       start: 'top 75%'
     },
-    y: 50,
+    y: 30,
     opacity: 0,
-    stagger: 0.2,
-    duration: 1,
+    stagger: 0.15,
+    duration: 0.6,
     ease: premiumEase
   });
 }
