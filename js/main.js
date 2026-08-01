@@ -363,7 +363,7 @@ function initAnimations() {
   // Respect user preference for reduced motion: disable movement, display elements instantly
   if (state.reducedMotion) {
     gsap.set('.hero-subtitle .mask-text-inner, .hero-title .mask-text-inner, .hero-headline .mask-text-inner, .lead .mask-text-inner, .avatar-wrapper, .hero-ctas, .hero-socials', { y: 0, opacity: 1, scale: 1 });
-    gsap.set('.section-title, .project-card, .featured-project, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual, .bio-card, .career-goal-card, .metric-card, .focus-card, .about-cta-banner, .skill-category-card, .tech-card, .exploring-card, .experience-card', { opacity: 1, y: 0, scale: 1 });
+    gsap.set('.section-title, .project-card, .featured-project, .featured-project-showcase, .project-info-col, .repo-meta-row, .browser-preview-wrapper, .project-overview-strip, .problem-card, .solution-card, .feature-card, .arch-node, .tech-pill, .decision-card, .dev-process-card, .process-node, .challenge-solution-card, .case-card, .enhancement-card, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual, .bio-card, .career-goal-card, .metric-card, .focus-card, .about-cta-banner, .skill-category-card, .tech-card, .exploring-card, .experience-card', { opacity: 1, y: 0, scale: 1 });
     
     // Navbar scroll listener still needed
     window.addEventListener('scroll', () => {
@@ -429,26 +429,162 @@ function initAnimations() {
     });
   }
 
-  // Featured Project Reveal
-  if (document.querySelector('.featured-project')) {
+  // Featured Project Showcase Animations (Phase 4)
+  if (document.querySelector('.featured-project-showcase')) {
     const featuredTl = gsap.timeline({
       scrollTrigger: {
-        trigger: '.featured-project',
+        trigger: '.featured-project-showcase',
         start: 'top 75%'
       }
     });
-    
-    featuredTl.fromTo('.featured-project .section-title .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase })
-      .fromTo('.featured-content h3 .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
-      .fromTo('.featured-content .featured-block .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase, stagger: 0.08 }, '-=0.45')
-      .fromTo('.featured-tags .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
-      .fromTo('.featured-ctas .mask-text-inner', 
-        { y: '100%' }, { y: '0%', duration: 0.6, ease: premiumEase }, '-=0.45')
-      .from('.featured-visual', { scale: 0.95, opacity: 0, duration: 0.6, ease: premiumEase }, '-=0.4');
+
+    featuredTl.from('.featured-project-showcase .section-header', {
+      y: 30,
+      opacity: 0,
+      duration: 0.6,
+      ease: premiumEase
+    })
+    .from('.project-info-col', {
+      x: -30,
+      opacity: 0,
+      duration: 0.6,
+      ease: premiumEase
+    }, '-=0.3')
+    .from('.browser-preview-wrapper', {
+      x: 30,
+      opacity: 0,
+      duration: 0.6,
+      ease: premiumEase
+    }, '-=0.45');
+
+    // Project Overview Strip Reveal
+    gsap.from('.project-overview-strip', {
+      scrollTrigger: {
+        trigger: '.project-overview-strip',
+        start: 'top 85%'
+      },
+      y: 20,
+      opacity: 0,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    // Problem & Solution Stagger
+    gsap.from('.problem-card, .solution-card', {
+      scrollTrigger: {
+        trigger: '.problem-solution-grid',
+        start: 'top 80%'
+      },
+      y: 25,
+      opacity: 0,
+      stagger: 0.15,
+      duration: 0.6,
+      ease: premiumEase
+    });
+
+    // Key Features Stagger
+    gsap.from('.feature-card', {
+      scrollTrigger: {
+        trigger: '.features-grid',
+        start: 'top 80%'
+      },
+      y: 25,
+      opacity: 0,
+      stagger: 0.08,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    // Architecture Diagram Stagger
+    gsap.from('.arch-node', {
+      scrollTrigger: {
+        trigger: '.architecture-card',
+        start: 'top 80%'
+      },
+      y: 20,
+      opacity: 0,
+      stagger: 0.06,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    // Tech Pills Stagger
+    gsap.from('.tech-pill', {
+      scrollTrigger: {
+        trigger: '.tech-pills-grid',
+        start: 'top 85%'
+      },
+      scale: 0.9,
+      opacity: 0,
+      stagger: 0.05,
+      duration: 0.4,
+      ease: premiumEase
+    });
+
+    // Technical Decisions Stagger
+    gsap.from('.decision-card', {
+      scrollTrigger: {
+        trigger: '.tech-decisions-grid',
+        start: 'top 80%'
+      },
+      y: 20,
+      opacity: 0,
+      stagger: 0.08,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    // Development Process Stagger
+    gsap.from('.process-node', {
+      scrollTrigger: {
+        trigger: '.dev-process-card',
+        start: 'top 80%'
+      },
+      y: 20,
+      opacity: 0,
+      stagger: 0.06,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    // Challenges & Solutions Stagger
+    gsap.from('.challenge-solution-card', {
+      scrollTrigger: {
+        trigger: '.challenges-solutions-grid',
+        start: 'top 80%'
+      },
+      y: 20,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    // Deep Dive Cards Stagger
+    gsap.from('.case-card', {
+      scrollTrigger: {
+        trigger: '.deep-dive-grid',
+        start: 'top 80%'
+      },
+      y: 25,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.5,
+      ease: premiumEase
+    });
+
+    // Future Enhancements Stagger
+    gsap.from('.enhancement-card', {
+      scrollTrigger: {
+        trigger: '.future-enhancements-grid',
+        start: 'top 80%'
+      },
+      y: 20,
+      opacity: 0,
+      stagger: 0.08,
+      duration: 0.5,
+      ease: premiumEase
+    });
   }
 
   // Skills Section Animations
