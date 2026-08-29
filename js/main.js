@@ -24,6 +24,16 @@ const CONFIG = {
 const state = {
   mouseX: window.innerWidth / 2,
   mouseY: window.innerHeight / 2,
+  lastMouseX: window.innerWidth / 2,
+  lastMouseY: window.innerHeight / 2,
+  velocityX: 0,
+  velocityY: 0,
+  velocity: 0,
+  smoothedVelocity: 0,
+  lastScrollY: window.scrollY || 0,
+  scrollVelocity: 0,
+  connectedEnergy: 0,
+  cursorAngle: 0,
   cursorX: window.innerWidth / 2,
   cursorY: window.innerHeight / 2,
   followerX: window.innerWidth / 2,
@@ -54,20 +64,47 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.registerPlugin(ScrollTrigger);
   }
 
-  // Lenis Smooth Scroll Setup
+  // Lenis Smooth Scroll Setup with ScrollTrigger & Ticker Synchronization
+  let lenisInstance = null;
   if (typeof Lenis !== 'undefined') {
-    const lenis = new Lenis({
+    lenisInstance = new Lenis({
       duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5
     });
-    
-    function rafLenis(time) {
-      if (state.isTabActive) {
-        lenis.raf(time);
+
+    if (typeof ScrollTrigger !== 'undefined' && typeof gsap !== 'undefined') {
+      lenisInstance.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => {
+        if (state.isTabActive) {
+          lenisInstance.raf(time * 1000);
+        }
+      });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      function rafLenis(time) {
+        if (state.isTabActive) {
+          lenisInstance.raf(time);
+        }
+        requestAnimationFrame(rafLenis);
       }
       requestAnimationFrame(rafLenis);
     }
-    requestAnimationFrame(rafLenis);
+
+    // Smooth Anchor Navigation via Lenis
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href');
+        if (href && href !== '#') {
+          const targetEl = document.querySelector(href);
+          if (targetEl) {
+            e.preventDefault();
+            lenisInstance.scrollTo(targetEl, { offset: -70, duration: 1.2 });
+          }
+        }
+      });
+    });
   }
 
   // Pure mouse tracking without updating DOM
@@ -112,6 +149,31 @@ function masterRender(time) {
   // FPS Protection (prevents >60fps over-rendering and CPU spikes on low end devices)
   if (time - lastRenderTime < 16) return;
   lastRenderTime = time;
+
+  // Velocity calculations
+  const vx = state.mouseX - state.lastMouseX;
+  const vy = state.mouseY - state.lastMouseY;
+  state.lastMouseX = state.mouseX;
+  state.lastMouseY = state.mouseY;
+
+  state.velocityX += (vx - state.velocityX) * 0.3;
+  state.velocityY += (vy - state.velocityY) * 0.3;
+  state.velocity = Math.sqrt(state.velocityX * state.velocityX + state.velocityY * state.velocityY);
+  state.smoothedVelocity += (state.velocity - state.smoothedVelocity) * 0.1;
+
+  // Scroll velocity tracking
+  const curScrollY = window.scrollY || window.pageYOffset || 0;
+  const sv = Math.abs(curScrollY - state.lastScrollY);
+  state.lastScrollY = curScrollY;
+  state.scrollVelocity += (sv - state.scrollVelocity) * 0.2;
+
+  // Connected interaction system energy (Phase 4):
+  // energy = clamp(mouseVelocityContribution + scrollVelocityContribution, minimum, maximum)
+  const mouseContrib = Math.min(1, state.smoothedVelocity / 35);
+  const scrollContrib = Math.min(1, state.scrollVelocity / 30);
+  const targetEnergy = Math.min(1, mouseContrib * 0.35 + scrollContrib * 0.65 + (state.hoveringFeatured ? 0.3 : 0));
+  state.connectedEnergy += (targetEnergy - state.connectedEnergy) * 0.08;
+  state.connectedEnergy = Math.max(0, Math.min(1, state.connectedEnergy));
 
   renderCursor();
   renderAura(time);
@@ -158,30 +220,39 @@ function setupCursor() {
 
   // Context-aware hovering
   document.addEventListener('mouseover', (e) => {
-    const hoveringButton = e.target.closest('a, button, .card, .btn');
+    const hoveringButton = e.target.closest('a, button, .btn');
+    const hoveringCard = e.target.closest('.card, .skill-category-card, .exploring-card, .metric-card, .focus-card, .about-cta-banner, .experience-card');
     const hoveringText = e.target.closest('p, h1, h2, h3, h4, h5, h6, li, span');
-    const hoveringFeaturedVisual = e.target.closest('.featured-visual');
+    const hoveringFeaturedVisual = e.target.closest('.featured-visual, .browser-preview-wrapper');
 
     if (hoveringFeaturedVisual) {
       state.cursorEl.classList.add('active'); // hide inner dot
-      state.targetFollowerSize = 100;
-      state.targetCursorScale = 0; 
+      state.targetFollowerSize = 90;
+      state.targetCursorScale = 1; 
       state.targetCursorText = 'VIEW';
-      state.targetFollowerBg = '#ffffff';
+      state.targetFollowerBg = document.body.classList.contains('dark-mode') ? '#ffffff' : '#4f46e5';
       state.hoveringFeatured = true;
     }
     else if (hoveringButton) {
       state.cursorEl.classList.add('active');
-      state.targetFollowerSize = 60;
-      state.targetCursorScale = 1.8;
+      state.targetFollowerSize = 56;
+      state.targetCursorScale = 1.4;
       state.targetCursorText = '';
       const rootStyles = getComputedStyle(document.body);
-      state.targetFollowerBg = rootStyles.getPropertyValue('--cursor-follower-bg').trim();
+      state.targetFollowerBg = rootStyles.getPropertyValue('--cursor-follower-bg').trim() || 'rgba(79, 70, 229, 0.15)';
       state.hoveringFeatured = false;
     } 
+    else if (hoveringCard) {
+      state.cursorEl.classList.remove('active');
+      state.targetFollowerSize = 48;
+      state.targetCursorScale = 1.1;
+      state.targetCursorText = '';
+      state.targetFollowerBg = 'transparent';
+      state.hoveringFeatured = false;
+    }
     else if (hoveringText) {
       state.cursorEl.classList.remove('active');
-      state.targetFollowerSize = 40;
+      state.targetFollowerSize = 32;
       state.targetCursorScale = 0.8;
       state.targetCursorText = '';
       state.targetFollowerBg = 'transparent';
@@ -213,17 +284,34 @@ function renderCursor() {
   if (state.cursorText !== state.targetCursorText) {
     state.cursorText = state.targetCursorText;
     state.followerEl.textContent = state.cursorText;
+    if (state.cursorText) {
+      state.followerEl.classList.add('has-text');
+    } else {
+      state.followerEl.classList.remove('has-text');
+    }
   }
 
+  // Velocity-based subtle stretching (Phase 2)
+  const speed = Math.min(state.smoothedVelocity, 35);
+  const stretch = 1 + (speed / 35) * 0.12; // Max 1.12 subtle stretch
+  const shrink = 1 - (speed / 35) * 0.06;
+  const angle = Math.atan2(state.velocityY, state.velocityX) * (180 / Math.PI);
+  state.cursorAngle += (angle - state.cursorAngle) * 0.15;
+
   const time = performance.now();
-  const noiseX = Math.sin(time * 0.002) * 2;
-  const noiseY = Math.cos(time * 0.0015) * 2;
+  const noiseX = Math.sin(time * 0.002) * 1.5;
+  const noiseY = Math.cos(time * 0.0015) * 1.5;
 
   // Apply Transform + Scale to core cursor
   state.cursorEl.style.transform = `translate3d(${state.cursorX}px, ${state.cursorY}px, 0) translate(-50%, -50%) scale(${state.cursorScale})`;
   
-  // Follower includes organic trigonometric noise
-  state.followerEl.style.transform = `translate3d(${state.followerX + noiseX}px, ${state.followerY + noiseY}px, 0) translate(-50%, -50%)`;
+  // Follower includes organic trigonometric noise & velocity stretch
+  if (state.hoveringFeatured) {
+    state.followerEl.style.transform = `translate3d(${state.followerX + noiseX}px, ${state.followerY + noiseY}px, 0) translate(-50%, -50%) scale(1)`;
+  } else {
+    state.followerEl.style.transform = `translate3d(${state.followerX + noiseX}px, ${state.followerY + noiseY}px, 0) translate(-50%, -50%) rotate(${state.cursorAngle}deg) scale(${stretch}, ${shrink})`;
+  }
+  
   state.followerEl.style.width = `${state.followerSize}px`;
   state.followerEl.style.height = `${state.followerSize}px`;
   state.followerEl.style.backgroundColor = state.targetFollowerBg;
@@ -249,7 +337,7 @@ function renderAura(time) {
   if (state.reducedMotion) return;
   if (!time) time = performance.now(); 
   
-  const targetIntensity = state.hoveringFeatured ? 0.6 : 0; 
+  const targetIntensity = state.hoveringFeatured ? 0.5 : (state.connectedEnergy * 0.35); 
 
   state.auraOrbs.forEach(orb => {
     orb.intensity += (targetIntensity - orb.intensity) * 0.05;
@@ -257,21 +345,21 @@ function renderAura(time) {
     orb.x += (state.mouseX - orb.x) * orb.lerp;
     orb.y += (state.mouseY - orb.y) * orb.lerp;
     
-    // Alive Background Drift (scales up when hovering featured)
-    const driftX = Math.sin(time * 0.001 + orb.index) * (0.3 + orb.intensity);
-    const driftY = Math.cos(time * 0.001 + orb.index) * (0.3 + orb.intensity);
+    // Alive Background Drift (scales up with connected energy)
+    const driftX = Math.sin(time * 0.0008 + orb.index * 2) * (15 + orb.intensity * 20);
+    const driftY = Math.cos(time * 0.0006 + orb.index * 2) * (15 + orb.intensity * 20);
     
-    orb.x += driftX;
-    orb.y += driftY;
+    const finalX = orb.x + driftX;
+    const finalY = orb.y + driftY;
     
-    const scale = 1 + orb.intensity * 0.3; // Orbit grows slightly
-    orb.el.style.transform = `translate3d(${orb.x}px, ${orb.y}px, 0) translate(-50%, -50%) scale(${scale})`;
+    const scale = 1 + orb.intensity * 0.25; // Orbit grows slightly
+    orb.el.style.transform = `translate3d(${finalX}px, ${finalY}px, 0) translate(-50%, -50%) scale(${scale})`;
   });
 }
 
 function setupParallaxElements() {
   if (state.isTouch || state.reducedMotion) return;
-  const elements = document.querySelectorAll('.parallax-element');
+  const elements = document.querySelectorAll('.parallax-element, .featured-visual, .browser-preview-wrapper');
   
   elements.forEach(el => {
     state.parallaxElements.push({
@@ -279,7 +367,9 @@ function setupParallaxElements() {
       x: 0,
       y: 0,
       targetX: 0,
-      targetY: 0
+      targetY: 0,
+      rotateX: 0,
+      rotateY: 0
     });
   });
 }
@@ -287,8 +377,11 @@ function setupParallaxElements() {
 function renderParallaxElements() {
   if (state.isTouch || state.reducedMotion) return;
   
-  const offsetX = (state.mouseX - state.width / 2) * 0.05;
-  const offsetY = (state.mouseY - state.height / 2) * 0.05;
+  const time = performance.now();
+  const breath = Math.sin(time * 0.0015) * 3; // Idle floating motion
+  
+  const offsetX = (state.mouseX - state.width / 2) * 0.04;
+  const offsetY = (state.mouseY - state.height / 2) * 0.04;
   
   state.parallaxElements.forEach(data => {
     data.targetX = offsetX;
@@ -297,10 +390,17 @@ function renderParallaxElements() {
     data.x += (data.targetX - data.x) * 0.08;
     data.y += (data.targetY - data.y) * 0.08;
     
-    if (Math.abs(data.x) > 0.01 || Math.abs(data.targetX) > 0.01) {
-       const tiltX = data.y * -0.2;
-       const tiltY = data.x * 0.2;
-       data.el.style.transform = `translate3d(${data.x}px, ${data.y}px, 0) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+    // Clamped 3D rotation bounds (Phase 3): rotateX max +-7deg, rotateY max +-9deg
+    const targetRotX = Math.max(-7, Math.min(7, (data.y * -0.18) + (state.connectedEnergy * 2)));
+    const targetRotY = Math.max(-9, Math.min(9, (data.x * 0.18)));
+    
+    data.rotateX += (targetRotX - data.rotateX) * 0.1;
+    data.rotateY += (targetRotY - data.rotateY) * 0.1;
+    
+    const depthScale = 1 + state.connectedEnergy * 0.02;
+
+    if (Math.abs(data.x) > 0.01 || Math.abs(data.targetX) > 0.01 || Math.abs(data.rotateX) > 0.01) {
+       data.el.style.transform = `translate3d(${data.x}px, ${data.y + breath}px, 0) rotateX(${data.rotateX}deg) rotateY(${data.rotateY}deg) scale(${depthScale})`;
     }
   });
 }
@@ -320,21 +420,32 @@ function setupMagneticElements() {
       y: 0,
       targetX: 0,
       targetY: 0,
-      strength: strength
+      strength: strength,
+      centerX: null,
+      centerY: null
     };
     
     state.magneticElements.push(magneticData);
 
-    el.addEventListener('mousemove', (e) => {
+    const updateBounds = () => {
       const rect = el.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      
-      magneticData.targetX = (e.clientX - centerX) * magneticData.strength;
-      magneticData.targetY = (e.clientY - centerY) * magneticData.strength;
+      magneticData.centerX = rect.left + rect.width / 2;
+      magneticData.centerY = rect.top + rect.height / 2;
+    };
+
+    el.addEventListener('mouseenter', updateBounds);
+    window.addEventListener('scroll', () => { magneticData.centerX = null; }, { passive: true });
+
+    el.addEventListener('mousemove', (e) => {
+      if (!magneticData.centerX) {
+        updateBounds();
+      }
+      magneticData.targetX = (e.clientX - magneticData.centerX) * magneticData.strength;
+      magneticData.targetY = (e.clientY - magneticData.centerY) * magneticData.strength;
     });
 
     el.addEventListener('mouseleave', () => {
+      magneticData.centerX = null;
       magneticData.targetX = 0;
       magneticData.targetY = 0;
     });
@@ -363,7 +474,7 @@ function initAnimations() {
   // Respect user preference for reduced motion: disable movement, display elements instantly
   if (state.reducedMotion) {
     gsap.set('.hero-subtitle .mask-text-inner, .hero-title .mask-text-inner, .hero-headline .mask-text-inner, .lead .mask-text-inner, .avatar-wrapper, .hero-ctas, .hero-socials', { y: 0, opacity: 1, scale: 1 });
-    gsap.set('.section-title, .project-card, .featured-project, .featured-project-showcase, .project-info-col, .repo-meta-row, .browser-preview-wrapper, .project-overview-strip, .problem-card, .solution-card, .feature-card, .arch-node, .tech-pill, .decision-card, .dev-process-card, .process-node, .challenge-solution-card, .case-card, .enhancement-card, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual, .bio-card, .career-goal-card, .metric-card, .focus-card, .about-cta-banner, .skill-category-card, .tech-card, .exploring-card, .experience-card', { opacity: 1, y: 0, scale: 1 });
+    gsap.set('.section-title, .project-card, .featured-project, .featured-project-showcase, .project-info-col, .repo-meta-row, .browser-preview-wrapper, .project-overview-strip, .problem-card, .solution-card, .feature-card, .arch-node, .tech-pill, .decision-card, .dev-process-card, .process-node, .challenge-solution-card, .case-card, .enhancement-card, .featured-content h3 .mask-text-inner, .featured-block .mask-text-inner, .featured-tags .mask-text-inner, .featured-ctas .mask-text-inner, .featured-visual, .bio-card, .career-goal-card, .metric-card, .focus-card, .about-cta-banner, .skill-category-card, .tech-card, .exploring-card, .experience-card, .proof-card', { opacity: 1, y: 0, scale: 1 });
     
     // Navbar scroll listener still needed
     window.addEventListener('scroll', () => {
@@ -429,7 +540,7 @@ function initAnimations() {
     });
   }
 
-  // Featured Project Showcase Animations (Phase 4)
+  // Featured Project Showcase Animations (Phase 6 Reveal)
   if (document.querySelector('.featured-project-showcase')) {
     const featuredTl = gsap.timeline({
       scrollTrigger: {
@@ -452,6 +563,7 @@ function initAnimations() {
     }, '-=0.3')
     .from('.browser-preview-wrapper', {
       x: 30,
+      scale: 0.96,
       opacity: 0,
       duration: 0.6,
       ease: premiumEase
